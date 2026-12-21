@@ -59,6 +59,8 @@ type Repository interface {
 
 	// Metrics 相关操作（这里用于统计交互信息，保证原子操作）
 	UpdateArticleViews(ctx context.Context, articleID int64) error
+	SetArticleViews(ctx context.Context, articleID int64, views int64) error
+	SetArticleLikes(ctx context.Context, articleID int64, likes int64) error
 	GetArticleMetrics(ctx context.Context, articleID int64) (*ArticleMetrics, error)
 
 	UpdateMomentViews(ctx context.Context, momentID int64) error

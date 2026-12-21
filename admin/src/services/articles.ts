@@ -61,6 +61,7 @@ export interface ArticleDetail {
   extInfo?: ContentExtInfo | null
   presentation?: ContentPresentation | null
   tags?: ArticleTag[]
+  metrics?: { views: number; likes: number; comments: number } | null
   createdAt: string
   updatedAt: string
 }
@@ -92,6 +93,8 @@ export interface CreateArticlePayload {
   extInfo?: ContentExtInfo | null
   presentation?: ContentPresentation | null
   createdAt?: string | null
+  views?: number | null
+  likes?: number | null
 }
 
 export interface UpdateArticlePayload {
@@ -110,6 +113,8 @@ export interface UpdateArticlePayload {
   allowComment: boolean
   extInfo?: ContentExtInfo | null
   presentation?: ContentPresentation | null
+  views?: number | null
+  likes?: number | null
 }
 
 export interface ResetArticleFederationSignalsPayload {

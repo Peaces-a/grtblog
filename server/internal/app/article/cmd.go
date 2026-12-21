@@ -42,6 +42,8 @@ type UpdateArticleCmd struct {
 	ExtInfo            []byte
 	Presentation       []byte
 	UpdatePresentation bool
+	Views              *int64 // 可选：直接设置文章累计阅读量
+	Likes              *int64 // 可选：直接设置文章累计喜欢数
 }
 
 // ResetFederationSignalsCmd 重置文章联合条目状态命令。

@@ -28,7 +28,10 @@
 	const digits = $derived(String(safeValue).split('').map(Number));
 </script>
 
-<span class="rolling-number {className}">
+<span
+	class="rolling-number {className}"
+	style="display:inline-flex;font-variant-numeric:tabular-nums;line-height:1"
+>
 	<span class="sr-only">{safeValue}</span>
 	{#each digits as digit, i (digits.length - 1 - i)}
 		<RollingDigit {digit} {duration} delay={(digits.length - 1 - i) * stagger} {animate} />

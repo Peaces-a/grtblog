@@ -101,6 +101,10 @@
 				styles.push('height: 100%');
 			}
 		} else if (imageInfo?.width && imageInfo?.height) {
+			const aspect = imageInfo.width / imageInfo.height;
+			// 不超过原始像素尺寸，不放大；竖长图片限制在约 70vh 高度内，避免占满屏幕
+			styles.push(`width: min(100%, ${imageInfo.width}px, calc(70vh * ${aspect}))`);
+			styles.push('margin-inline: auto');
 			styles.push(`aspect-ratio: ${imageInfo.width} / ${imageInfo.height}`);
 		} else if (!originalLoaded) {
 			styles.push('min-height: 120px');
@@ -293,7 +297,7 @@
 			bind:this={frameEl}
 			class={contained
 				? 'md-img-frame relative block overflow-hidden transition-colors duration-300'
-				: 'md-img-frame relative block w-full overflow-hidden rounded-sm transition-colors duration-300'}
+				: 'md-img-frame relative mx-auto block w-full overflow-hidden rounded-sm transition-colors duration-300'}
 			style={frameStyle}
 			data-loading-state={originalLoaded ? 'loaded' : activeLoad ? 'loading' : 'idle'}
 			data-has-dimensions={hasDimensions ? 'true' : 'false'}
@@ -322,7 +326,9 @@
 					bind:this={imgEl}
 					class={contained
 						? `md-img relative z-[1] block h-full w-full cursor-zoom-in object-contain transition-[filter,transform,opacity] duration-[400ms] ease-in-out ${className}`.trim()
-						: `md-img relative z-[1] block w-full cursor-zoom-in rounded-sm transition-[filter,transform,opacity] duration-[400ms] ease-in-out ${className}`.trim()}
+						: hasDimensions
+							? `md-img relative z-[1] block w-full cursor-zoom-in rounded-sm transition-[filter,transform,opacity] duration-[400ms] ease-in-out ${className}`.trim()
+							: `md-img relative z-[1] mx-auto block h-auto max-h-[70vh] w-auto max-w-full cursor-zoom-in rounded-sm transition-[filter,transform,opacity] duration-[400ms] ease-in-out ${className}`.trim()}
 					src={effectiveOriginalSrc}
 					{alt}
 					width={imageInfo?.width}
@@ -341,7 +347,9 @@
 				<img
 					class={contained
 						? `block h-full w-full object-contain ${className}`.trim()
-						: `block w-full rounded-sm ${className}`.trim()}
+						: hasDimensions
+							? `block w-full rounded-sm ${className}`.trim()
+							: `mx-auto block h-auto max-h-[70vh] w-auto max-w-full rounded-sm ${className}`.trim()}
 					src={safeSrc}
 					{alt}
 					width={imageInfo?.width}

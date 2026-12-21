@@ -60,7 +60,7 @@
 </script>
 
 <div
-	class="hero-container min-h-[calc(100svh-5rem)] md:min-h-[calc(100svh-8rem)] flex flex-col justify-center w-full"
+	class="hero-container relative min-h-[calc(100svh-5rem)] md:min-h-[calc(100svh-8rem)] flex flex-col justify-center w-full"
 >
 	<!-- [Desktop Version] -->
 	<div class="hidden md:flex flex-col gap-20">
@@ -80,7 +80,7 @@
 				</FadeIn>
 			{/if}
 			<FadeIn y={20} duration={1000} delay={200}>
-				<div class="hero-welcome group">
+				<div class="hero-welcome group xl:w-[688px] xl:flex-none">
 					<div class="hero-title-desktop font-mono leading-relaxed">
 						{#each titleTemplate as node, idx (`${node.type}-${node.text ?? ''}-${idx}`)}
 							{#if node.type === 'br'}
@@ -180,32 +180,16 @@
 		</FadeIn>
 	</div>
 
-	<div class="hero-scroll-hint hidden md:flex" aria-hidden="true">
+	<div
+		class="hero-scroll-hint absolute right-10 bottom-8 hidden h-12 w-12 animate-bounce items-center justify-center text-ink-400 opacity-40 md:flex"
+		aria-hidden="true"
+	>
 		<ArrowDown size={20} />
 	</div>
 </div>
 
 <style lang="postcss">
 	@reference "$routes/layout.css";
-
-	.hero-container {
-		@apply relative;
-	}
-
-	.hero-scroll-hint {
-		@apply absolute right-10 bottom-8 flex h-12 w-12 items-center justify-center text-ink-400 opacity-40;
-		animation: hero-scroll-bounce 1.6s ease-in-out infinite;
-	}
-
-	@keyframes hero-scroll-bounce {
-		0%,
-		100% {
-			transform: translateY(0);
-		}
-		50% {
-			transform: translateY(8px);
-		}
-	}
 
 	@keyframes hero-blink {
 		0%,

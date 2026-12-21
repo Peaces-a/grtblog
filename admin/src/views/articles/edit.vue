@@ -462,7 +462,9 @@ function buildPreviewPayload() {
     presentation: normalizePresentation(form.presentation),
     toc: undefined,
     tags: safeTags,
-    metrics: loadedArticle.value ? { views: 0, likes: 0, comments: 0 } : undefined,
+    metrics: loadedArticle.value
+      ? { views: form.views ?? 0, likes: form.likes ?? 0, comments: 0 }
+      : undefined,
     isPublished: form.isPublished,
     isTop: form.isTop,
     isHot: false, // isHot removed from form, default false for preview or use loaded value if needed, but preview implies 'draft' context often.

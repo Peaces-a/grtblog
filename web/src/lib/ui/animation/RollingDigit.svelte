@@ -48,16 +48,23 @@
 	};
 </script>
 
-<span class="rd-col" class:rd-ready={effectiveAnimate}>
+<span
+	class="rd-col"
+	class:rd-ready={effectiveAnimate}
+	style="display:inline-block;height:1em;line-height:1;overflow:hidden;user-select:none"
+>
 	<span
 		class="rd-strip"
-		style:transform="translateY({-offset}em)"
-		style:transition-duration="{duration}ms"
-		style:transition-delay="{delay}ms"
+		style={`display:flex;flex-direction:column;will-change:transform;transform:translateY(${-offset}em);transition-property:${effectiveAnimate ? 'transform' : 'none'};transition-duration:${duration}ms;transition-delay:${delay}ms;transition-timing-function:cubic-bezier(0.22, 1, 0.36, 1)`}
 		ontransitionend={handleTransitionEnd}
 	>
 		{#each CELLS as d, i (`${i}-${d}`)}
-			<span class="rd-cell" aria-hidden="true">{d}</span>
+			<span
+				class="rd-cell"
+				aria-hidden="true"
+				style="height:1em;line-height:1;text-align:center"
+				>{d}</span
+			>
 		{/each}
 	</span>
 </span>

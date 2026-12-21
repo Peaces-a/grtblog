@@ -220,7 +220,7 @@
 					Copyright © {$footerThemeStore.copyrightStartYear} - {currentYear}
 					{$footerThemeStore.copyrightOwner}. All rights reserved.
 				</p>
-				<div class="flex flex-wrap justify-center md:justify-start gap-x-3 mt-1">
+				<div class="flex flex-wrap items-center justify-center md:justify-start gap-x-3 mt-1">
 					<span class="hidden md:inline"
 						>Powered by <a
 							href="https://grtblog.js.org/"
@@ -230,6 +230,12 @@
 					{#if uptimeText}
 						<span class="hidden md:inline text-ink-200 dark:text-ink-800">|</span>
 						<span class="hidden md:inline">{uptimeText}</span>
+					{/if}
+					{#if $footerThemeStore.extraHtml}
+						<span class="hidden md:inline text-ink-200 dark:text-ink-800">|</span>
+						<span class="hidden md:inline-flex flex-wrap items-center gap-x-2 gap-y-1">
+							{@html $footerThemeStore.extraHtml}
+						</span>
 					{/if}
 					{#if $footerThemeStore.beianText && $footerThemeStore.beianUrl}
 						<span class="hidden md:inline text-ink-200 dark:text-ink-800">|</span>

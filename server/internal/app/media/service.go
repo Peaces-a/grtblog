@@ -1842,7 +1842,8 @@ func (s *Service) diskPathFromStored(storedPath string) string {
 }
 
 func (s *Service) buildFilename(dir string, ext string) string {
-	base := time.Now().Format("2006-01-02-15:04:05")
+	// 使用不含冒号的文件名，避免 Windows 下 ":" 非法导致上传写入失败
+	base := time.Now().Format("2006-01-02-15-04-05")
 	ext = strings.TrimSpace(ext)
 	if ext != "" && !strings.HasPrefix(ext, ".") {
 		ext = "." + ext

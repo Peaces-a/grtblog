@@ -17,6 +17,7 @@ export type FooterThemeConfig = {
 	beianText: string;
 	beianUrl: string;
 	beianGongAnText: string;
+	extraHtml: string;
 	designedWithText: string;
 	presenceConnectedText: string;
 	presenceLoadingText: string;

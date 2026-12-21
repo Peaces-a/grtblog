@@ -44,6 +44,7 @@ const defaultFooterConfig: FooterThemeConfig = {
 	beianText: '',
 	beianUrl: 'https://beian.miit.gov.cn/',
 	beianGongAnText: '',
+	extraHtml: '',
 	designedWithText: 'Designed by Grtsinry43 with ❤',
 	presenceConnectedText: '正在有 {count} 位小伙伴看着我的网站呐',
 	presenceLoadingText: '正在同步在线状态...',
@@ -156,6 +157,10 @@ export const resolveFooterThemeConfig = (
 			toStringValue(copyrightRaw.beianGongAnText) ??
 			toStringValue(footerRaw.beianGongAnText) ??
 			defaultFooterConfig.beianGongAnText,
+		extraHtml:
+			toStringValue(copyrightRaw.extraHtml) ??
+			toStringValue(footerRaw.extraHtml) ??
+			defaultFooterConfig.extraHtml,
 		designedWithText:
 			toStringValue(copyrightRaw.designedWithText) ??
 			toStringValue(footerRaw.designedWithText) ??

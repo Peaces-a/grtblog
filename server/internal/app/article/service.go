@@ -183,6 +183,16 @@ func (s *Service) UpdateArticle(ctx context.Context, cmd UpdateArticleCmd) (*con
 	if err := s.repo.UpdateArticle(ctx, existing); err != nil {
 		return nil, err
 	}
+	if cmd.Views != nil && *cmd.Views >= 0 {
+		if err := s.repo.SetArticleViews(ctx, existing.ID, *cmd.Views); err != nil {
+			return nil, err
+		}
+	}
+	if cmd.Likes != nil && *cmd.Likes >= 0 {
+		if err := s.repo.SetArticleLikes(ctx, existing.ID, *cmd.Likes); err != nil {
+			return nil, err
+		}
+	}
 	if err := s.applyCommentAreaStatus(ctx, existing.CommentID, cmd.AllowComment); err != nil {
 		return nil, err
 	}

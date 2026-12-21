@@ -24,6 +24,8 @@ export interface ArticleEditorForm {
   isTop: boolean
   isOriginal: boolean
   allowComment: boolean
+  views: number | null
+  likes: number | null
   presentation: ContentPresentation | null
 }
 
@@ -60,6 +62,8 @@ export function useArticleForm() {
     isTop: false,
     isOriginal: true,
     allowComment: true,
+    views: null as number | null,
+    likes: null as number | null,
     presentation: null,
   })
 
@@ -101,6 +105,8 @@ export function useArticleForm() {
       form.isTop = data.isTop
       form.isOriginal = data.isOriginal
       form.allowComment = data.allowComment
+      form.views = data.metrics?.views ?? 0
+      form.likes = data.metrics?.likes ?? 0
       form.presentation = data.presentation ? clonePresentation(data.presentation) : null
       baseExtInfo.value = data.extInfo ?? null
 

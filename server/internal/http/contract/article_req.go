@@ -103,6 +103,8 @@ type UpdateArticleReq struct {
 	IsOriginal   bool     `json:"isOriginal"`
 	ExtInfo      *JSONRaw `json:"extInfo,omitempty" swaggertype:"object"`
 	Presentation *JSONRaw `json:"presentation,omitempty" swaggertype:"object"`
+	Views        *int64   `json:"views,omitempty"` // 可选：直接设置文章累计阅读量
+	Likes        *int64   `json:"likes,omitempty"` // 可选：直接设置文章累计喜欢数
 }
 
 // ListArticlesReq 文章列表查询请求。

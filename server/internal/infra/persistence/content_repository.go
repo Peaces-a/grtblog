@@ -396,6 +396,32 @@ func (r *ContentRepository) UpdateArticleViews(ctx context.Context, articleID in
 		Create(&rec).Error
 }
 
+// SetArticleViews 直接设置文章累计阅读量（用于后台修改/迁移同步）。
+func (r *ContentRepository) SetArticleViews(ctx context.Context, articleID int64, views int64) error {
+	if views < 0 {
+		views = 0
+	}
+	return r.db.WithContext(ctx).Exec(`
+		INSERT INTO article_metrics (article_id, views, likes, comments, updated_at)
+		VALUES (?, ?, 0, 0, NOW())
+		ON CONFLICT (article_id)
+		DO UPDATE SET views = EXCLUDED.views, updated_at = NOW()
+	`, articleID, views).Error
+}
+
+// SetArticleLikes 直接设置文章累计喜欢数（用于后台修改/迁移同步）。
+func (r *ContentRepository) SetArticleLikes(ctx context.Context, articleID int64, likes int64) error {
+	if likes < 0 {
+		likes = 0
+	}
+	return r.db.WithContext(ctx).Exec(`
+		INSERT INTO article_metrics (article_id, views, likes, comments, updated_at)
+		VALUES (?, 0, ?, 0, NOW())
+		ON CONFLICT (article_id)
+		DO UPDATE SET likes = EXCLUDED.likes, updated_at = NOW()
+	`, articleID, likes).Error
+}
+
 func (r *ContentRepository) GetArticleMetrics(ctx context.Context, articleID int64) (*content.ArticleMetrics, error) {
 	var rec model.ArticleMetrics
 	result := r.db.WithContext(ctx).Where("article_id = ?", articleID).Limit(1).Find(&rec)

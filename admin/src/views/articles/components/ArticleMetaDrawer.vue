@@ -218,6 +218,32 @@ function emitResetRow(row: FederationSignalRow) {
             >
               <ImageInput v-model:value="form.cover" />
             </NFormItem>
+            <NFormItem label="阅读量">
+              <template #label>
+                <span>阅读量</span>
+                <span class="ml-1 text-xs opacity-50">直接修改文章累计阅读数</span>
+              </template>
+              <NInputNumber
+                v-model:value="form.views"
+                :min="0"
+                :precision="0"
+                placeholder="输入阅读量"
+                class="w-full"
+              />
+            </NFormItem>
+            <NFormItem label="喜欢量">
+              <template #label>
+                <span>喜欢量</span>
+                <span class="ml-1 text-xs opacity-50">直接修改文章累计喜欢数</span>
+              </template>
+              <NInputNumber
+                v-model:value="form.likes"
+                :min="0"
+                :precision="0"
+                placeholder="输入喜欢量"
+                class="w-full"
+              />
+            </NFormItem>
           </NForm>
         </div>
 

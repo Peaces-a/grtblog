@@ -11,7 +11,6 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/redis/go-redis/v9"
-	"golang.org/x/sys/unix"
 	"gorm.io/gorm"
 
 	appEvent "github.com/grtsinry43/grtblog-v2/server/internal/app/event"
@@ -214,28 +213,6 @@ func (h *SystemHandler) GetStatus(c *fiber.Ctx) error {
 func (h *SystemHandler) GetUpdateCheck(c *fiber.Ctx) error {
 	force := c.QueryBool("force", false)
 	return response.Success(c, h.getCachedUpdateCheck(c.UserContext(), force))
-}
-
-func getDiskInfo(path string) DiskInfo {
-	var stat unix.Statfs_t
-	// 使用 Statfs 获取磁盘状态
-	err := unix.Statfs(path, &stat)
-	if err != nil {
-		return DiskInfo{Path: path}
-	}
-
-	// 部分系统 Bsize 可能为 0，需降级使用 Frsize
-	bsize := uint64(stat.Bsize)
-	all := stat.Blocks * bsize
-	free := stat.Bfree * bsize
-	used := all - free
-
-	return DiskInfo{
-		Path: path,
-		All:  all,
-		Used: used,
-		Free: free,
-	}
 }
 
 func (h *SystemHandler) getCachedStorageInfo(path string) StorageInfo {
