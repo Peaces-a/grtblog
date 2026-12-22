@@ -65,6 +65,8 @@ type Article struct {
 	ContentHash                string         `gorm:"column:content_hash;size:32;not null"`
 	AuthorID                   int64          `gorm:"column:author_id;not null"`
 	Cover                      *string        `gorm:"column:cover;size:255"`
+	ShowCover                  bool           `gorm:"column:show_cover;not null"`
+	ShowCoverHero              bool           `gorm:"column:show_cover_hero;not null"`
 	CategoryID                 *int64         `gorm:"column:category_id"`
 	CommentID                  *int64         `gorm:"column:comment_id"`
 	ShortURL                   string         `gorm:"column:short_url;size:255;not null"`

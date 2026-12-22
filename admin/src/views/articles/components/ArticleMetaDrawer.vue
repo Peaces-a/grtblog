@@ -218,6 +218,32 @@ function emitResetRow(row: FederationSignalRow) {
             >
               <ImageInput v-model:value="form.cover" />
             </NFormItem>
+            <NFormItem
+              label="显示封面图"
+              :show-feedback="false"
+            >
+              <template #label>
+                <span>显示封面图</span>
+                <span class="ml-1 text-xs opacity-50">鼠标悬停在归档列表文章上时展示</span>
+              </template>
+              <div class="flex items-center gap-3">
+                <NSwitch v-model:value="form.showCover" />
+                <span class="text-xs opacity-60">仅当封面图存在时生效</span>
+              </div>
+            </NFormItem>
+            <NFormItem
+              label="顶部封面大图"
+              :show-feedback="false"
+            >
+              <template #label>
+                <span>顶部封面大图</span>
+                <span class="ml-1 text-xs opacity-50">文章页使用大幅封面与居中标题</span>
+              </template>
+              <div class="flex items-center gap-3">
+                <NSwitch v-model:value="form.showCoverHero" />
+                <span class="text-xs opacity-60">关闭则保持当前文章页布局</span>
+              </div>
+            </NFormItem>
             <NFormItem label="阅读量">
               <template #label>
                 <span>阅读量</span>

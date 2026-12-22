@@ -14,6 +14,8 @@ type ArticleResp struct {
 	ContentHash                string             `json:"contentHash"`
 	AuthorID                   int64              `json:"authorId"`
 	Cover                      *string            `json:"cover,omitempty"`
+	ShowCover                  bool               `json:"showCover"`
+	ShowCoverHero              bool               `json:"showCoverHero"`
 	ActivityPubObjectID        *string            `json:"activityPubObjectId,omitempty"`
 	ActivityPubLastPublishedAt *time.Time         `json:"activityPubLastPublishedAt,omitempty"`
 	CategoryID                 *int64             `json:"categoryId,omitempty"`
@@ -66,6 +68,8 @@ type ArticleListItemResp struct {
 	Summary          string    `json:"summary"`
 	Avatar           string    `json:"avatar,omitempty"`
 	Cover            string    `json:"cover,omitempty"`
+	ShowCover        bool      `json:"showCover"`
+	ShowCoverHero    bool      `json:"showCoverHero"`
 	Views            int64     `json:"views"`
 	CategoryName     string    `json:"categoryName,omitempty"`
 	CategoryShortURL string    `json:"categoryShortUrl,omitempty"`

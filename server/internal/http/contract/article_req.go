@@ -8,43 +8,47 @@ import (
 
 // CreateArticleReq 创建文章请求。
 type CreateArticleReq struct {
-	Title        string     `json:"title" validate:"required,max=255"`
-	Summary      string     `json:"summary"`
-	AISummary    *string    `json:"aiSummary,omitempty"`
-	LeadIn       *string    `json:"leadIn,omitempty"`
-	Content      string     `json:"content" validate:"required"`
-	Cover        *string    `json:"cover,omitempty"`
-	CategoryID   *int64     `json:"categoryId,omitempty"`
-	TagIDs       []int64    `json:"tagIds,omitempty"`
-	ShortURL     *string    `json:"shortUrl"`
-	IsPublished  bool       `json:"isPublished" validate:"required"`
-	IsTop        bool       `json:"isTop"`
-	AllowComment *bool      `json:"allowComment,omitempty"`
-	IsOriginal   bool       `json:"isOriginal"`
-	ExtInfo      *JSONRaw   `json:"extInfo,omitempty" swaggertype:"object"`
-	Presentation *JSONRaw   `json:"presentation,omitempty" swaggertype:"object"`
-	CreatedAt    *time.Time `json:"createdAt,omitempty"` // 可以自定义发布时间
-	Views        *int64     `json:"views,omitempty"`     // 可选：自定义初始阅读量
+	Title         string     `json:"title" validate:"required,max=255"`
+	Summary       string     `json:"summary"`
+	AISummary     *string    `json:"aiSummary,omitempty"`
+	LeadIn        *string    `json:"leadIn,omitempty"`
+	Content       string     `json:"content" validate:"required"`
+	Cover         *string    `json:"cover,omitempty"`
+	ShowCover     *bool      `json:"showCover,omitempty"`
+	ShowCoverHero *bool      `json:"showCoverHero,omitempty"`
+	CategoryID    *int64     `json:"categoryId,omitempty"`
+	TagIDs        []int64    `json:"tagIds,omitempty"`
+	ShortURL      *string    `json:"shortUrl"`
+	IsPublished   bool       `json:"isPublished" validate:"required"`
+	IsTop         bool       `json:"isTop"`
+	AllowComment  *bool      `json:"allowComment,omitempty"`
+	IsOriginal    bool       `json:"isOriginal"`
+	ExtInfo       *JSONRaw   `json:"extInfo,omitempty" swaggertype:"object"`
+	Presentation  *JSONRaw   `json:"presentation,omitempty" swaggertype:"object"`
+	CreatedAt     *time.Time `json:"createdAt,omitempty"` // 可以自定义发布时间
+	Views         *int64     `json:"views,omitempty"`     // 可选：自定义初始阅读量
 }
 
 type createArticleReqJSON struct {
-	Title        string   `json:"title"`
-	Summary      string   `json:"summary"`
-	AISummary    *string  `json:"aiSummary"`
-	LeadIn       *string  `json:"leadIn"`
-	Content      string   `json:"content"`
-	Cover        *string  `json:"cover"`
-	CategoryID   *int64   `json:"categoryId"`
-	TagIDs       []int64  `json:"tagIds"`
-	ShortURL     *string  `json:"shortUrl"`
-	IsPublished  bool     `json:"isPublished"`
-	IsTop        bool     `json:"isTop"`
-	AllowComment *bool    `json:"allowComment"`
-	IsOriginal   bool     `json:"isOriginal"`
-	ExtInfo      *JSONRaw `json:"extInfo" swaggertype:"object"`
-	Presentation *JSONRaw `json:"presentation" swaggertype:"object"`
-	CreatedAt    *string  `json:"createdAt"`
-	Views        *int64   `json:"views"`
+	Title         string   `json:"title"`
+	Summary       string   `json:"summary"`
+	AISummary     *string  `json:"aiSummary"`
+	LeadIn        *string  `json:"leadIn"`
+	Content       string   `json:"content"`
+	Cover         *string  `json:"cover"`
+	ShowCover     *bool    `json:"showCover"`
+	ShowCoverHero *bool    `json:"showCoverHero"`
+	CategoryID    *int64   `json:"categoryId"`
+	TagIDs        []int64  `json:"tagIds"`
+	ShortURL      *string  `json:"shortUrl"`
+	IsPublished   bool     `json:"isPublished"`
+	IsTop         bool     `json:"isTop"`
+	AllowComment  *bool    `json:"allowComment"`
+	IsOriginal    bool     `json:"isOriginal"`
+	ExtInfo       *JSONRaw `json:"extInfo" swaggertype:"object"`
+	Presentation  *JSONRaw `json:"presentation" swaggertype:"object"`
+	CreatedAt     *string  `json:"createdAt"`
+	Views         *int64   `json:"views"`
 }
 
 func (r *CreateArticleReq) UnmarshalJSON(data []byte) error {
@@ -58,6 +62,8 @@ func (r *CreateArticleReq) UnmarshalJSON(data []byte) error {
 	r.LeadIn = aux.LeadIn
 	r.Content = aux.Content
 	r.Cover = aux.Cover
+	r.ShowCover = aux.ShowCover
+	r.ShowCoverHero = aux.ShowCoverHero
 	r.CategoryID = aux.CategoryID
 	r.TagIDs = aux.TagIDs
 	r.ShortURL = aux.ShortURL
@@ -88,23 +94,25 @@ func (r *CreateArticleReq) UnmarshalJSON(data []byte) error {
 
 // UpdateArticleReq 更新文章请求。
 type UpdateArticleReq struct {
-	Title        string   `json:"title" validate:"required,max=255"`
-	Summary      string   `json:"summary"`
-	AISummary    *string  `json:"aiSummary,omitempty"`
-	LeadIn       *string  `json:"leadIn,omitempty"`
-	Content      string   `json:"content" validate:"required"`
-	Cover        *string  `json:"cover,omitempty"`
-	CategoryID   *int64   `json:"categoryId,omitempty"`
-	TagIDs       []int64  `json:"tagIds,omitempty"`
-	ShortURL     string   `json:"shortUrl" validate:"required"`
-	IsPublished  bool     `json:"isPublished"`
-	IsTop        bool     `json:"isTop"`
-	AllowComment *bool    `json:"allowComment,omitempty"`
-	IsOriginal   bool     `json:"isOriginal"`
-	ExtInfo      *JSONRaw `json:"extInfo,omitempty" swaggertype:"object"`
-	Presentation *JSONRaw `json:"presentation,omitempty" swaggertype:"object"`
-	Views        *int64   `json:"views,omitempty"` // 可选：直接设置文章累计阅读量
-	Likes        *int64   `json:"likes,omitempty"` // 可选：直接设置文章累计喜欢数
+	Title         string   `json:"title" validate:"required,max=255"`
+	Summary       string   `json:"summary"`
+	AISummary     *string  `json:"aiSummary,omitempty"`
+	LeadIn        *string  `json:"leadIn,omitempty"`
+	Content       string   `json:"content" validate:"required"`
+	Cover         *string  `json:"cover,omitempty"`
+	ShowCover     *bool    `json:"showCover,omitempty"`
+	ShowCoverHero *bool    `json:"showCoverHero,omitempty"`
+	CategoryID    *int64   `json:"categoryId,omitempty"`
+	TagIDs        []int64  `json:"tagIds,omitempty"`
+	ShortURL      string   `json:"shortUrl" validate:"required"`
+	IsPublished   bool     `json:"isPublished"`
+	IsTop         bool     `json:"isTop"`
+	AllowComment  *bool    `json:"allowComment,omitempty"`
+	IsOriginal    bool     `json:"isOriginal"`
+	ExtInfo       *JSONRaw `json:"extInfo,omitempty" swaggertype:"object"`
+	Presentation  *JSONRaw `json:"presentation,omitempty" swaggertype:"object"`
+	Views         *int64   `json:"views,omitempty"` // 可选：直接设置文章累计阅读量
+	Likes         *int64   `json:"likes,omitempty"` // 可选：直接设置文章累计喜欢数
 }
 
 // ListArticlesReq 文章列表查询请求。

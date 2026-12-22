@@ -63,6 +63,8 @@ type Article struct {
 	ContentHash                string
 	AuthorID                   int64
 	Cover                      *string
+	ShowCover                  bool
+	ShowCoverHero              bool
 	CategoryID                 *int64
 	CommentID                  *int64
 	ShortURL                   string

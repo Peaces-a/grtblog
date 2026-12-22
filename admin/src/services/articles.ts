@@ -12,6 +12,8 @@ export interface ArticleListItem {
   summary: string
   avatar?: string
   cover?: string
+  showCover?: boolean
+  showCoverHero?: boolean
   views: number
   categoryName?: string
   categoryShortUrl?: string
@@ -49,6 +51,8 @@ export interface ArticleDetail {
   contentHash: string
   authorId: number
   cover?: string | null
+  showCover?: boolean
+  showCoverHero?: boolean
   activityPubObjectId?: string | null
   activityPubLastPublishedAt?: string | null
   categoryId?: number | null
@@ -83,6 +87,8 @@ export interface CreateArticlePayload {
   leadIn?: string | null
   content: string
   cover?: string | null
+  showCover?: boolean
+  showCoverHero?: boolean
   categoryId?: number | null
   tagIds?: number[]
   shortUrl?: string | null
@@ -104,6 +110,8 @@ export interface UpdateArticlePayload {
   leadIn?: string | null
   content: string
   cover?: string | null
+  showCover?: boolean
+  showCoverHero?: boolean
   categoryId?: number | null
   tagIds?: number[]
   shortUrl: string

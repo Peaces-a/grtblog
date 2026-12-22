@@ -17,6 +17,8 @@ export interface ArticleEditorForm {
   leadIn: string
   content: string
   cover: string
+  showCover: boolean
+  showCoverHero: boolean
   categoryId: number | null
   tagIds: number[]
   shortUrl: string
@@ -55,6 +57,8 @@ export function useArticleForm() {
     leadIn: '',
     content: '',
     cover: '',
+    showCover: true,
+    showCoverHero: false,
     categoryId: null as number | null,
     tagIds: [] as number[],
     shortUrl: '',
@@ -97,6 +101,8 @@ export function useArticleForm() {
       form.leadIn = data.leadIn || ''
       form.content = data.content
       form.cover = data.cover || ''
+      form.showCover = data.showCover ?? true
+      form.showCoverHero = data.showCoverHero ?? false
       form.categoryId = data.categoryId ?? null
       // 注意：这里只负责回填 ID，Tags 的名字显示交给 useTaxonomySelect 处理
       form.tagIds = data.tags?.map((t) => t.id) ?? []

@@ -174,13 +174,17 @@
 		<!-- 1. Collapsed Header -->
 		<div class="relative z-10 flex h-[3.25rem] items-center justify-between px-3">
 			<!-- Left: Avatar & Title -->
-			<div class="flex items-center gap-3 overflow-hidden">
-				<button
-					onclick={(e) => {
-						e.stopPropagation();
-						isMobileMenuOpen = !isMobileMenuOpen;
-					}}
-					class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-transform active:scale-90"
+			<button
+				type="button"
+				aria-label="展开或收起导航菜单"
+				aria-expanded={isMobileMenuOpen}
+				onclick={() => {
+					isMobileMenuOpen = !isMobileMenuOpen;
+				}}
+				class="flex min-w-0 flex-1 items-center gap-3 overflow-hidden rounded-default text-left transition-transform active:scale-[0.99]"
+			>
+				<div
+					class="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full"
 				>
 					<div
 						class="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-ink-100 dark:border-ink-700"
@@ -209,8 +213,7 @@
 								: 'bg-ink-400 dark:bg-ink-500'}"
 						></span>
 					</span>
-				</button>
-
+				</div>
 				<div
 					class="relative min-w-0 flex-1 flex flex-col justify-center py-0.5 transition-all duration-300"
 					class:opacity-0={isMobileMenuOpen}
@@ -231,7 +234,7 @@
 						</span>
 					{/if}
 				</div>
-			</div>
+			</button>
 
 			<!-- Right: Actions -->
 			<div class="flex items-center gap-1">

@@ -13,6 +13,8 @@
 	import { RollingNumber } from '#lib/ui/animation/index.ts';
 	import ReadingSettings from '#lib/features/reading/components/ReadingSettings.svelte';
 
+	let { hero = false }: { hero?: boolean } = $props();
+
 	const titleStore = postDetailCtx.selectModelData((data) => data?.title ?? '');
 	const postIdStore = postDetailCtx.selectModelData((data) => data?.id ?? 0);
 	const createdAtStore = postDetailCtx.selectModelData((data) => data?.createdAt ?? '');
@@ -46,43 +48,57 @@
 	<span>返回</span>
 {/snippet}
 
-<header class="max-w-4xl space-y-6">
-	<div class="flex items-center gap-4">
-		<Button
-			variant="ghost"
-			class="!h-auto !p-0 font-mono text-micro font-semibold tracking-[0.2em] text-ink-400 uppercase hover:!bg-transparent hover:text-ink-900 group"
-			onclick={goBack}
-			content={backContent}
-		/>
-		<div class="h-px w-6 bg-ink-200/50 dark:bg-ink-800/50"></div>
-	</div>
+<header class={hero ? 'mx-auto max-w-3xl space-y-5 text-center text-white' : 'max-w-4xl space-y-6'}>
+	{#if !hero}
+		<div class="flex items-center gap-4">
+			<Button
+				variant="ghost"
+				class="!h-auto !p-0 font-mono text-micro font-semibold tracking-[0.2em] text-ink-400 uppercase hover:!bg-transparent hover:text-ink-900 group"
+				onclick={goBack}
+				content={backContent}
+			/>
+			<div class="h-px w-6 bg-ink-200/50 dark:bg-ink-800/50"></div>
+		</div>
+	{/if}
 
 	<div class="space-y-4">
-		<div class="flex items-center gap-3">
-			<Badge variant="soft">文章</Badge>
+		<div class={hero ? 'flex items-center justify-center gap-3' : 'flex items-center gap-3'}>
+			<Badge
+				variant="soft"
+				class={hero ? '!border-white/25 !bg-white/15 !text-white' : ''}
+			>文章</Badge>
 			{#if $categoryShortUrlStore}
 				<a
 					href={resolvePath(buildCategoryPath($categoryShortUrlStore))}
-					class="font-mono text-micro tracking-[0.3em] text-ink-400 uppercase hover:text-jade-600 dark:hover:text-jade-400 transition-colors"
+					class={hero
+						? 'font-mono text-micro tracking-[0.3em] text-white/80 uppercase transition-colors hover:text-white'
+						: 'font-mono text-micro tracking-[0.3em] text-ink-400 uppercase hover:text-jade-600 dark:hover:text-jade-400 transition-colors'}
 				>
 					{categoryLabelStore}
 				</a>
 			{:else}
-				<span class="font-mono text-micro tracking-[0.3em] text-ink-400 uppercase"
+				<span
+					class={hero
+						? 'font-mono text-micro tracking-[0.3em] text-white/80 uppercase'
+						: 'font-mono text-micro tracking-[0.3em] text-ink-400 uppercase'}
 					>{categoryLabelStore}</span
 				>
 			{/if}
 		</div>
 
 		<h1
-			class="font-serif text-2xl leading-[1.2] font-medium tracking-tight text-ink-950 md:text-3xl lg:text-4xl dark:text-ink-50"
+			class={hero
+				? 'font-serif text-3xl leading-[1.25] font-medium tracking-tight text-white drop-shadow-[0_2px_18px_rgba(0,0,0,0.45)] md:text-4xl lg:text-5xl'
+				: 'font-serif text-2xl leading-[1.2] font-medium tracking-tight text-ink-950 md:text-3xl lg:text-4xl dark:text-ink-50'}
 		>
 			{$titleStore}
 		</h1>
 
 		<div class="flex flex-col gap-4">
 			<div
-				class="flex flex-wrap items-center gap-5 font-mono text-micro tracking-widest text-ink-400 uppercase"
+				class={hero
+					? 'flex flex-wrap items-center justify-center gap-5 font-mono text-micro tracking-widest text-white/80 uppercase'
+					: 'flex flex-wrap items-center gap-5 font-mono text-micro tracking-widest text-ink-400 uppercase'}
 			>
 				{#if $isHotStore}
 					{#snippet hotIcon()}
@@ -108,7 +124,8 @@
 				{/if}
 				<span class="flex items-center gap-1.5">
 					<Calendar size={12} />
-					{formatDateCN($createdAtStore)}{#if showUpdated}<span class="text-ink-400/70"
+					{formatDateCN($createdAtStore)}{#if showUpdated}<span
+							class={hero ? 'text-white/55' : 'text-ink-400/70'}
 							>（更新于 {formatDateCN($contentUpdatedAtStore)}）</span
 						>{/if}
 				</span>
@@ -129,10 +146,29 @@
 				<span class="flex items-center gap-1.5"
 					>评论 <RollingNumber value={$metricsStore?.comments ?? 0} /></span
 				>
-				<ReadingSettings class="sm:ml-auto" />
+				{#if !hero}
+					<ReadingSettings class="sm:ml-auto" />
+				{/if}
 			</div>
 
-			<TagList tags={$tagsStore} />
+			{#if hero}
+				<div class="flex justify-center">
+					<Button
+						variant="ghost"
+						class="!h-auto !p-0 font-mono text-micro font-semibold tracking-[0.2em] text-white/75 uppercase hover:!bg-transparent hover:!text-white group"
+						onclick={goBack}
+						content={backContent}
+					/>
+				</div>
+			{/if}
+
+			<div
+				class={hero
+					? 'flex justify-center [&_button]:!border-white/20 [&_button]:!bg-white/10 [&_button]:!text-white/85 [&_span]:!text-white/85 [&_svg]:!text-white/70'
+					: ''}
+			>
+				<TagList tags={$tagsStore} />
+			</div>
 		</div>
 	</div>
 </header>

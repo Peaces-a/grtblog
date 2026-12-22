@@ -933,6 +933,8 @@ func (h *ArticleHandler) toArticleListItemResp(ctx context.Context, article *con
 		AllowComment:     h.allowCommentByAreaID(ctx, article.CommentID),
 		IsOriginal:       article.IsOriginal,
 		IsPublished:      article.IsPublished,
+		ShowCover:        article.ShowCover,
+		ShowCoverHero:    article.ShowCoverHero,
 		ContentUpdatedAt: article.ContentUpdatedAt,
 		CreatedAt:        article.CreatedAt,
 		UpdatedAt:        article.UpdatedAt,

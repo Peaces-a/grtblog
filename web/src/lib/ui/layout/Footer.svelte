@@ -236,8 +236,20 @@
 				<div class="flex flex-wrap items-center justify-center md:justify-start gap-x-3 mt-1">
 					<span class="hidden md:inline"
 						>Powered by <a
-							href="https://grtblog.js.org/"
-							class="text-jade-500 hover:text-jade-600 transition-colors">Grtblog-v2</a
+							href="https://github.com/Peaces-a/grtblog"
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label="Grtblog-v2，在 Grtblog 基础上进行二改"
+							class="group/credit relative inline-flex text-jade-500 hover:text-jade-600 transition-colors"
+						>
+							Grtblog-v2
+							<span
+								role="tooltip"
+								class="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink-900 px-2 py-1 text-[10px] text-white opacity-0 shadow-lg transition-opacity duration-200 group-hover/credit:opacity-100 group-focus-visible/credit:opacity-100 dark:bg-ink-100 dark:text-ink-900"
+							>
+								在Grtblog基础上进行二改
+							</span>
+						</a
 						></span
 					>
 					{#if uptimeText}

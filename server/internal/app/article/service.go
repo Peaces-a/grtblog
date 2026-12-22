@@ -57,6 +57,14 @@ func (s *Service) CreateArticle(ctx context.Context, authorID int64, cmd CreateA
 
 	toc := contentutil.GenerateTOC(cmd.Content)
 	summary := contentutil.BuildSummary(cmd.Summary, cmd.Content)
+	showCover := true
+	if cmd.ShowCover != nil {
+		showCover = *cmd.ShowCover
+	}
+	showCoverHero := false
+	if cmd.ShowCoverHero != nil {
+		showCoverHero = *cmd.ShowCoverHero
+	}
 
 	article := &content.Article{
 		Title:            cmd.Title,
@@ -68,6 +76,8 @@ func (s *Service) CreateArticle(ctx context.Context, authorID int64, cmd CreateA
 		ContentHash:      content.ArticleContentHash(cmd.Title, cmd.LeadIn, cmd.Content),
 		AuthorID:         authorID,
 		Cover:            cmd.Cover,
+		ShowCover:        showCover,
+		ShowCoverHero:    showCoverHero,
 		CategoryID:       cmd.CategoryID,
 		ShortURL:         shortURL,
 		IsPublished:      cmd.IsPublished,
@@ -160,6 +170,12 @@ func (s *Service) UpdateArticle(ctx context.Context, cmd UpdateArticleCmd) (*con
 		existing.ContentUpdatedAt = time.Now()
 	}
 	existing.Cover = cmd.Cover
+	if cmd.ShowCover != nil {
+		existing.ShowCover = *cmd.ShowCover
+	}
+	if cmd.ShowCoverHero != nil {
+		existing.ShowCoverHero = *cmd.ShowCoverHero
+	}
 	existing.CategoryID = cmd.CategoryID
 	shortURL := strings.TrimSpace(cmd.ShortURL)
 	if shortURL == "" {

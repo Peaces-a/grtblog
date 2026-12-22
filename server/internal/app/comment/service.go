@@ -1247,7 +1247,9 @@ func buildCavatarURL(email string) *string {
 		return nil
 	}
 	hash := md5.Sum([]byte(normalized))
-	return toPtr(fmt.Sprintf("https://cravatar.cn/avatar/%s?d=mp&s=240", hex.EncodeToString(hash[:])))
+	// Force PNG: Cravatar's extensionless WebP responses can be corrupt and fail
+	// image decoding in browsers, while the .png endpoint returns a valid image.
+	return toPtr(fmt.Sprintf("https://cravatar.cn/avatar/%s.png?d=mp&s=240", hex.EncodeToString(hash[:])))
 }
 
 func normalizePage(page, size int) (int, int) {

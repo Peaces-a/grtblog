@@ -5,7 +5,16 @@
 	import { buildPostPath, buildCategoryPath } from '#lib/shared/utils/content-path.ts';
 	import { isDifferentDay } from '#lib/shared/utils/date.ts';
 
-	let { post } = $props<{ post: PostSummary }>();
+	let { post, hovered = false } = $props<{ post: PostSummary; hovered?: boolean }>();
+
+	let hasHovered = $state(false);
+	let coverFailed = $state(false);
+	let coverLoaded = $state(false);
+	const hasHoverCover = $derived(Boolean(post.showCover && post.cover && !coverFailed));
+
+	$effect(() => {
+		if (hovered) hasHovered = true;
+	});
 
 	const formatDate = (dateStr: string) => {
 		const date = new Date(dateStr);
@@ -23,9 +32,37 @@
 <article
 	class="group relative flex flex-col gap-3 px-4 py-4 sm:px-6 sm:py-6 border-b border-ink-100/50 dark:border-ink-800/50 last:border-0 w-full"
 >
+	{#if hasHoverCover}
+		<div
+			class="pointer-events-none absolute right-6 top-1/2 hidden h-24 w-48 -translate-y-1/2 overflow-hidden rounded-default border border-ink-200/60 bg-ink-100/50 shadow-sm transition-opacity duration-300 ease-out dark:border-ink-700/60 dark:bg-ink-800/50 sm:block {hovered
+				? 'opacity-100'
+				: 'opacity-0'}"
+			aria-hidden="true"
+		>
+			{#if hovered || hasHovered}
+				<img
+					src={post.cover}
+					alt=""
+					decoding="async"
+					class="h-full w-full object-cover transition-opacity duration-300 ease-out {coverLoaded
+						? 'opacity-100'
+						: 'opacity-0'}"
+					onload={() => {
+						coverLoaded = true;
+					}}
+					onerror={() => {
+						coverFailed = true;
+					}}
+				/>
+			{/if}
+		</div>
+	{/if}
+
 	<!-- Title -->
 	<h2
-		class="font-serif text-xl sm:text-2xl font-medium text-ink-900 dark:text-ink-100 group-hover:text-jade-600 dark:group-hover:text-jade-400 transition-colors duration-200"
+		class="font-serif text-xl sm:text-2xl font-medium text-ink-900 dark:text-ink-100 group-hover:text-jade-600 dark:group-hover:text-jade-400 transition-colors duration-200 {hasHoverCover
+			? 'sm:pr-60'
+			: ''}"
 	>
 		<a
 			href={resolvePath(buildPostPath(post.shortUrl))}
@@ -42,13 +79,19 @@
 	</h2>
 
 	<!-- Excerpt -->
-	<p class="text-ink-500 dark:text-ink-400 text-xs sm:text-sm leading-relaxed line-clamp-2">
+	<p
+		class="text-ink-500 dark:text-ink-400 text-xs sm:text-sm leading-relaxed line-clamp-2 {hasHoverCover
+			? 'sm:pr-60'
+			: ''}"
+	>
 		{post.summary || '暂无摘要'}
 	</p>
 
 	<!-- Meta Row -->
 	<div
-		class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs text-ink-400 dark:text-ink-500 font-mono sm:gap-x-6"
+		class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] sm:text-xs text-ink-400 dark:text-ink-500 font-mono sm:gap-x-6 {hasHoverCover
+			? 'sm:pr-60'
+			: ''}"
 	>
 		<!-- Date -->
 		<div class="flex items-center gap-1.5">
@@ -87,8 +130,8 @@
 			<span>{post.likes}</span>
 		</div>
 
-		<!-- Right-aligned Link -->
-		<div class="w-full sm:w-auto sm:ml-auto">
+		<!-- 查看原文 -->
+		<div class="flex items-center">
 			<div
 				class="flex items-center gap-1.5 text-ink-300 hover:text-jade-600 dark:text-ink-600 dark:hover:text-jade-400 transition-colors group/link"
 			>

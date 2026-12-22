@@ -12,6 +12,7 @@ export type PostSummary = {
 	summary: string;
 	avatar?: string;
 	cover?: string;
+	showCover?: boolean;
 	views: number;
 	categoryName?: string;
 	categoryShortUrl?: string;
@@ -49,6 +50,7 @@ export type PostDetail = {
 	shortUrl: string;
 	fediverseObjectUrl?: string | null;
 	cover?: string;
+	showCoverHero?: boolean;
 	categoryId?: number | null;
 	categoryName?: string;
 	categoryShortUrl?: string;

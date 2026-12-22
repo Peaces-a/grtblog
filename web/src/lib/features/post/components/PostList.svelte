@@ -68,9 +68,11 @@
 		damping: 0.5
 	});
 	let hoverPlaced = false;
+	let hoveredPostId = $state<number | null>(null);
 
-	function handleMouseEnter(event: MouseEvent) {
+	function handleMouseEnter(event: MouseEvent, postId: number) {
 		const target = event.currentTarget as HTMLElement;
+		hoveredPostId = postId;
 		if (!listContainer) return;
 		const parentRect = listContainer.getBoundingClientRect();
 		const targetRect = target.getBoundingClientRect();
@@ -90,6 +92,7 @@
 	}
 
 	function handleMouseLeave() {
+		hoveredPostId = null;
 		hoverOpacity.set(0);
 		hoverPlaced = false;
 	}
@@ -158,9 +161,12 @@
 								class="article-enter rounded-default"
 								role="listitem"
 								style="animation-delay: {index * 60}ms;"
-								onmouseenter={handleMouseEnter}
+								onmouseenter={(event) => handleMouseEnter(event, post.id)}
+								onmouseleave={() => {
+									if (hoveredPostId === post.id) hoveredPostId = null;
+								}}
 							>
-								<ArticleItem {post} />
+								<ArticleItem {post} hovered={hoveredPostId === post.id} />
 							</div>
 						{/each}
 					</div>
