@@ -46,6 +46,17 @@
 		return path === '/feed' || path === '/rss.xml' ? 'false' : undefined;
 	};
 
+	const reloadAttr = (href: string): '' | undefined => {
+		if (!href || /^(https?:|mailto:)/i.test(href)) return undefined;
+		const path = (href.split(/[?#]/, 1)[0] || '').replace(/\/+$/, '') || '/';
+		return path === '/feed' ||
+			path === '/rss.xml' ||
+			path === '/llms.txt' ||
+			path === '/sitemap.xml'
+			? ''
+			: undefined;
+	};
+
 	const uptimeText = $derived.by(() => {
 		if (nowMs <= 0) return '';
 		const startAt = Date.parse($footerThemeStore.siteStartTime);
@@ -92,6 +103,7 @@
 							<a
 								href={/^(https?:|mailto:)/i.test(link.href) ? link.href : resolvePath(link.href)}
 								data-sveltekit-preload-data={preloadDataAttr(link.href)}
+								data-sveltekit-reload={reloadAttr(link.href)}
 								class="text-sm text-ink-500 hover:text-jade-600 dark:hover:text-jade-400 transition-colors"
 							>
 								{link.name}
@@ -159,6 +171,7 @@
 								<a
 									href={/^(https?:|mailto:)/i.test(link.href) ? link.href : resolvePath(link.href)}
 									data-sveltekit-preload-data={preloadDataAttr(link.href)}
+									data-sveltekit-reload={reloadAttr(link.href)}
 									class="text-sm text-ink-500 hover:text-jade-600 dark:hover:text-jade-400 transition-colors"
 								>
 									{link.name}
