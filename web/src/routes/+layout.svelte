@@ -86,14 +86,17 @@
 		});
 	});
 
-	import '@fontsource/google-sans/400.css';
-	import '@fontsource/google-sans/500.css';
-	import '@fontsource/google-sans/700.css';
-	import '@fontsource/noto-serif-sc/400.css';
-	import '@fontsource/noto-serif-sc/500.css';
-	import '@fontsource/noto-serif-sc/600.css';
-	import '@fontsource/noto-serif-sc/700.css';
-	import '@fontsource-variable/victor-mono/index.css';
+	// 字体 CSS 延迟到客户端水合后加载，避免阻塞首屏；仅保留实际需要的 Noto Serif SC 字重。
+	onMount(() => {
+		void Promise.all([
+			import('@fontsource/google-sans/400.css'),
+			import('@fontsource/google-sans/500.css'),
+			import('@fontsource/google-sans/700.css'),
+			import('@fontsource/noto-serif-sc/400.css'),
+			import('@fontsource/noto-serif-sc/700.css'),
+			import('@fontsource-variable/victor-mono/index.css')
+		]);
+	});
 	import { websiteInfoCtx } from '#lib/features/website-info/context.js';
 	import { resolveSeoMeta } from '#lib/shared/seo/metadata.ts';
 	import { resolveHomeThemeConfig } from '#lib/features/home/theme.ts';

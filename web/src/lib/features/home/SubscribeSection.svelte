@@ -2,9 +2,18 @@
 	import { resolve } from '$app/paths';
 	import { SlideIn } from '#lib/ui/animation/index.ts';
 	import { Mail, Rss } from 'lucide-svelte';
-	import SubscribeModal from './SubscribeModal.svelte';
+	import type { Component } from 'svelte';
 
 	let isModalOpen = $state(false);
+	let SubscribeModalComponent = $state<Component<{ isOpen: boolean }> | null>(null);
+
+	async function openSubscribeModal() {
+		if (!SubscribeModalComponent) {
+			const mod = await import('./SubscribeModal.svelte');
+			SubscribeModalComponent = mod.default;
+		}
+		isModalOpen = true;
+	}
 </script>
 
 <section class="mt-16 border-t border-ink-100 dark:border-ink-800/50 pt-16">
@@ -23,7 +32,7 @@
 
 			<div class="flex items-center gap-3">
 				<button
-					onclick={() => (isModalOpen = true)}
+					onclick={() => void openSubscribeModal()}
 					class="px-5 py-2.5 text-xs font-medium bg-jade-600 dark:bg-jade-500 text-white rounded-default hover:bg-jade-700 dark:hover:bg-jade-400 transition-all shadow-sm shadow-jade-500/10 flex items-center gap-2 group"
 				>
 					<Mail size={13} class="group-hover:rotate-12 transition-transform" />
@@ -44,7 +53,9 @@
 	</SlideIn>
 </section>
 
-<SubscribeModal bind:isOpen={isModalOpen} />
+{#if SubscribeModalComponent}
+	<SubscribeModalComponent bind:isOpen={isModalOpen} />
+{/if}
 
 <style lang="postcss">
 	@reference "$routes/layout.css";

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onDestroy } from 'svelte';
+	import type { Component } from 'svelte';
 	import {
 		imageExtInfoCtx,
 		resolveImageExtInfo
@@ -14,7 +15,15 @@
 		buildUploadRetryUrl,
 		handleUploadImageError
 	} from '#lib/shared/media/upload-challenge.ts';
-	import ImagePreview from './ImagePreview.svelte';
+	type ImagePreviewComponent = Component<{
+		src?: string;
+		placeholderSrc?: string;
+		alt?: string;
+		originRect?: DOMRect | null;
+		getOriginRect?: () => DOMRect | null;
+		glowColor?: string | null;
+		onClose?: () => void;
+	}>;
 
 	const {
 		src = '',
@@ -64,6 +73,7 @@
 	let zoomAlt = $state('');
 	let zoomOriginRect = $state<DOMRect | null>(null);
 	let zoomOpen = $state(false);
+	let ImagePreviewComp = $state<ImagePreviewComponent | null>(null);
 
 	const imageInfo = $derived.by(() => resolveImageExtInfo($extInfoStore, safeSrc));
 
@@ -129,7 +139,7 @@
 		return frameEl?.getBoundingClientRect() ?? null;
 	};
 
-	const openZoom = () => {
+	const openZoom = async () => {
 		const rect = measureOriginRect();
 		if (!rect || !safeSrc) return;
 		zoomSrc = safeSrc;
@@ -137,6 +147,10 @@
 		zoomPlaceholderSrc = !originalLoaded && thumbSrc && !thumbFailed ? thumbSrc : undefined;
 		zoomAlt = imgEl?.alt || alt || '';
 		zoomOriginRect = rect;
+		if (!ImagePreviewComp) {
+			const mod = await import('./ImagePreview.svelte');
+			ImagePreviewComp = mod.default;
+		}
 		zoomOpen = true;
 	};
 
@@ -257,7 +271,7 @@
 			markOriginalLoaded();
 		}
 		cleanupInteractions = bindImageInteractions(imgEl, {
-			onClick: openZoom,
+			onClick: () => void openZoom(),
 			onLoad: markOriginalLoaded
 		});
 		return () => {
@@ -275,8 +289,8 @@
 	const glowColor = $derived(imageInfo?.color ?? null);
 </script>
 
-{#if zoomOpen}
-	<ImagePreview
+{#if zoomOpen && ImagePreviewComp}
+	<ImagePreviewComp
 		src={zoomSrc}
 		placeholderSrc={zoomPlaceholderSrc}
 		alt={zoomAlt}
