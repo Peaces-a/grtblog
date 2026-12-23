@@ -1,9 +1,9 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { applyFriendLink } from '../api';
+	import { getTurnstileState } from '#lib/features/auth/api.ts';
+	import { turnstileWidget } from '#lib/shared/actions/turnstile.ts';
 	import type { FriendApplyForm } from '../types';
-
-	import { userStore } from '#lib/shared/stores/userStore.ts';
-	import { authModalStore } from '#lib/shared/stores/authModalStore.ts';
 
 	let form = $state<FriendApplyForm>({
 		name: '',
@@ -17,21 +17,80 @@
 	let submitting = $state(false);
 	let success = $state(false);
 	let error = $state<string | null>(null);
+	let turnstileEnabled = $state(false);
+	let turnstileSiteKey = $state('');
+	let turnstileToken = $state('');
+	let turnstileError = $state('');
+	let turnstileLoading = $state(true);
+	let turnstileResetKey = $state(0);
+
+	const canSubmit = $derived(
+		!submitting &&
+			!turnstileLoading &&
+			(!turnstileEnabled ||
+				(turnstileSiteKey.length > 0 && turnstileToken.length > 0))
+	);
+
+	function handleTurnstileToken(token: string) {
+		turnstileToken = token;
+		turnstileError = '';
+	}
+
+	function handleTurnstileExpired() {
+		turnstileToken = '';
+		turnstileError = '人机验证已过期，请重新验证';
+	}
+
+	function handleTurnstileError() {
+		turnstileToken = '';
+		turnstileError = '人机验证失败，请重试';
+	}
+
+	const widgetOptions = $derived({
+		siteKey: turnstileSiteKey,
+		action: 'friend-link-apply',
+		onToken: handleTurnstileToken,
+		onExpired: handleTurnstileExpired,
+		onError: handleTurnstileError
+	});
+
+	onMount(async () => {
+		try {
+			const state = await getTurnstileState();
+			turnstileEnabled = Boolean(state?.enabled);
+			turnstileSiteKey = state?.siteKey ?? '';
+		} catch (err) {
+			console.error(err);
+			turnstileEnabled = true;
+			turnstileError = '人机验证加载失败，请刷新页面重试';
+		} finally {
+			turnstileLoading = false;
+		}
+	});
 
 	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
-		if (!$userStore.isLogin) {
-			authModalStore.open('apply-friend-link');
+		if (submitting) return;
+		if (turnstileEnabled && !turnstileToken) {
+			error = '请先完成人机验证';
 			return;
 		}
 		submitting = true;
 		error = null;
+		turnstileError = '';
 
 		try {
-			await applyFriendLink(form);
+			await applyFriendLink({
+				...form,
+				turnstileToken: turnstileEnabled ? turnstileToken : undefined
+			});
 			success = true;
 		} catch (e: unknown) {
 			error = e instanceof Error ? e.message : '提交失败，请重试';
+			if (turnstileEnabled) {
+				turnstileToken = '';
+				turnstileResetKey += 1;
+			}
 		} finally {
 			submitting = false;
 		}
@@ -150,9 +209,33 @@
 			></textarea>
 		</div>
 
+		{#if turnstileLoading || turnstileEnabled}
+			<div class="space-y-1.5">
+				<p class="text-[10px] font-mono font-bold uppercase text-ink-400">人机认证</p>
+				{#if turnstileLoading}
+					<p class="text-xs text-ink-500">正在加载人机验证...</p>
+				{:else if turnstileSiteKey}
+					{#key turnstileResetKey}
+						<div
+							class="rounded-default border border-ink-100 bg-white/70 p-3 dark:border-ink-800 dark:bg-ink-900/40"
+							use:turnstileWidget={widgetOptions}
+						></div>
+					{/key}
+				{:else}
+					<p class="text-xs text-ink-500">Turnstile 未配置，请联系管理员。</p>
+				{/if}
+				{#if turnstileError}
+					<p class="text-xs text-cinnabar-600 dark:text-cinnabar-400">{turnstileError}</p>
+				{/if}
+				{#if turnstileEnabled && !turnstileToken && !turnstileLoading && turnstileSiteKey}
+					<p class="text-[10px] text-ink-400">请完成上方人机验证后提交。</p>
+				{/if}
+			</div>
+		{/if}
+
 		<button
 			type="submit"
-			disabled={submitting}
+			disabled={!canSubmit}
 			class="w-full py-2.5 bg-jade-600 hover:bg-jade-500 disabled:bg-jade-800 text-white font-bold text-xs rounded-default transition-all shadow-glow hover:shadow-jade-500/40 mt-2"
 		>
 			{#if submitting}

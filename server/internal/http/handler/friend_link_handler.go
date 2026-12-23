@@ -10,17 +10,44 @@ import (
 	"github.com/grtsinry43/grtblog-v2/server/internal/app/sysconfig"
 	"github.com/grtsinry43/grtblog-v2/server/internal/domain/social"
 	"github.com/grtsinry43/grtblog-v2/server/internal/http/contract"
-	"github.com/grtsinry43/grtblog-v2/server/internal/http/middleware"
 	"github.com/grtsinry43/grtblog-v2/server/internal/http/response"
+	"github.com/grtsinry43/grtblog-v2/server/internal/security/turnstile"
 )
 
 type FriendLinkHandler struct {
-	svc    *friendlink.Service
-	sysCfg *sysconfig.Service
+	svc       *friendlink.Service
+	sysCfg    *sysconfig.Service
+	turnstile *turnstile.Client
 }
 
-func NewFriendLinkHandler(svc *friendlink.Service, sysCfg *sysconfig.Service) *FriendLinkHandler {
-	return &FriendLinkHandler{svc: svc, sysCfg: sysCfg}
+func NewFriendLinkHandler(svc *friendlink.Service, sysCfg *sysconfig.Service, turnstileClient *turnstile.Client) *FriendLinkHandler {
+	return &FriendLinkHandler{svc: svc, sysCfg: sysCfg, turnstile: turnstileClient}
+}
+
+func (h *FriendLinkHandler) verifyTurnstile(c *fiber.Ctx, token string) error {
+	if h.turnstile == nil || h.sysCfg == nil {
+		return nil
+	}
+	settings, err := h.sysCfg.Turnstile(c.Context())
+	if err != nil {
+		if errors.Is(err, turnstile.ErrMissingSecret) {
+			return response.NewBizErrorWithMsg(response.ServerError, "人机校验未配置，请联系管理员")
+		}
+		return response.NewBizErrorWithMsg(response.ServerError, "获取系统配置失败")
+	}
+	if !settings.Enabled {
+		return nil
+	}
+	if err := h.turnstile.Verify(c.Context(), token, c.IP(), settings); err != nil {
+		if errors.Is(err, turnstile.ErrVerificationFailed) {
+			return response.NewBizErrorWithMsg(response.ParamsError, "人机校验未通过")
+		}
+		if errors.Is(err, turnstile.ErrMissingSecret) {
+			return response.NewBizErrorWithMsg(response.ServerError, "人机校验未配置，请联系管理员")
+		}
+		return response.NewBizErrorWithMsg(response.ServerError, "人机校验失败，请稍后重试")
+	}
+	return nil
 }
 
 // SubmitApplication godoc
@@ -30,7 +57,6 @@ func NewFriendLinkHandler(svc *friendlink.Service, sysCfg *sysconfig.Service) *F
 // @Produce json
 // @Param request body contract.FriendLinkApplicationReq true "友链申请"
 // @Success 200 {object} contract.FriendLinkApplicationRespEnvelope
-// @Security BearerAuth
 // @Router /friend-links/applications [post]
 func (h *FriendLinkHandler) SubmitApplication(c *fiber.Ctx) error {
 	if h.sysCfg != nil {
@@ -43,19 +69,17 @@ func (h *FriendLinkHandler) SubmitApplication(c *fiber.Ctx) error {
 	if err := c.BodyParser(&req); err != nil {
 		return response.NewBizErrorWithCause(response.ParamsError, "请求体解析失败", err)
 	}
-	claims, ok := middleware.GetClaims(c)
-	if !ok {
-		return response.ErrorFromBiz[any](c, response.NotLogin)
-	}
 	if req.URL == "" {
 		return response.NewBizErrorWithMsg(response.ParamsError, "友链 URL 不能为空")
 	}
-	userID := claims.UserID
+	if err := h.verifyTurnstile(c, req.TurnstileToken); err != nil {
+		return err
+	}
 	var cmd friendlink.SubmitCmd
 	if err := copier.Copy(&cmd, req); err != nil {
 		return response.NewBizErrorWithMsg(response.ParamsError, "请求体映射失败")
 	}
-	cmd.UserID = &userID
+	cmd.UserID = nil
 	result, err := h.svc.Submit(c.Context(), cmd)
 	if err != nil {
 		if errors.Is(err, social.ErrFriendLinkApplicationBlocked) {

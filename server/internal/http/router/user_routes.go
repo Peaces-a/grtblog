@@ -42,8 +42,8 @@ func registerUserRoutes(v2 fiber.Router, deps Dependencies, websiteInfoHandler *
 
 	friendLinkRepo := persistence.NewFriendLinkApplicationRepository(deps.DB)
 	friendLinkSvc := friendlink.NewService(friendLinkRepo, deps.EventBus)
-	friendLinkHandler := handler.NewFriendLinkHandler(friendLinkSvc, deps.SysConfig)
-	friendLinks := v2.Group("/friend-links", authMiddleware)
+	friendLinkHandler := handler.NewFriendLinkHandler(friendLinkSvc, deps.SysConfig, deps.Turnstile)
+	friendLinks := v2.Group("/friend-links")
 	friendLinks.Post("/applications", friendLinkHandler.SubmitApplication)
 
 	uploadRepo := persistence.NewUploadFileRepository(deps.DB)

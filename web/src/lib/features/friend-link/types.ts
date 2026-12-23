@@ -12,6 +12,7 @@ export interface FriendApplyForm {
 	description: string;
 	rssUrl?: string;
 	message?: string;
+	turnstileToken?: string;
 }
 
 export interface FriendLinkApplyConfig {
