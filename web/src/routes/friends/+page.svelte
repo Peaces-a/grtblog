@@ -4,19 +4,13 @@
 	import { FadeIn } from '#lib/ui/animation/index.ts';
 	import { Plus } from 'lucide-svelte';
 
-	import { userStore } from '#lib/shared/stores/userStore.ts';
-	import { authModalStore } from '#lib/shared/stores/authModalStore.ts';
 	import PageHeader from '#lib/ui/common/PageHeader.svelte';
 	import SafeMarkdownView from '#lib/shared/markdown/SafeMarkdownView.svelte';
 
 	let { data } = $props();
 
 	function handleApplyClick() {
-		if ($userStore.isLogin) {
-			windowStore.open('申请友链');
-		} else {
-			authModalStore.open('apply-friend-link');
-		}
+		windowStore.open('申请友链');
 	}
 </script>
 
