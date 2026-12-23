@@ -87,8 +87,9 @@ jobs:
           docker compose pull server renderer
           docker compose up -d --no-build
           docker compose ps
-          docker compose exec -T redis sh -c "redis-cli --scan --pattern '*isr:bootstrap:version' | xargs -r redis-cli DEL"
+          docker compose exec -T redis sh -c "redis-cli --scan --pattern '*isr:bootstrap:version' | xargs -r redis-cli DEL" < /dev/null
           rm -f storage/meta/isr/.bootstrap-version
           docker compose restart server
+          sleep 2
           docker image prune -f
           REMOTE
