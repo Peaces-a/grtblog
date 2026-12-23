@@ -72,7 +72,7 @@ const defaultThemeConfig: HomeThemeConfig = {
 		sectionTitle: '灵感与实验场',
 		quote: {
 			text: '“The best way to predict the future is to invent it.”',
-			author: 'Alan Kay'
+			author: 'Cooper'
 		},
 		now: {
 			title: 'Now / 正在',

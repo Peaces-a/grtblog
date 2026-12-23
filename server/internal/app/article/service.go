@@ -406,6 +406,139 @@ func (s *Service) BatchSetTop(ctx context.Context, cmd BatchSetTopCmd) error {
 	return nil
 }
 
+// BatchUpdate 批量修改文章分类、标签及展示属性。
+func (s *Service) BatchUpdate(ctx context.Context, cmd BatchUpdateCmd) error {
+	ids := normalizeIDs(cmd.IDs)
+	if len(ids) == 0 {
+		return errors.New("ids 不能为空")
+	}
+	if cmd.CategoryID != nil && cmd.ClearCategory {
+		return errors.New("不能同时设置分类和清空分类")
+	}
+	if cmd.CategoryID != nil {
+		if *cmd.CategoryID <= 0 {
+			return content.ErrCategoryNotFound
+		}
+		if _, err := s.repo.GetCategoryByID(ctx, *cmd.CategoryID); err != nil {
+			return err
+		}
+	}
+
+	tagMode := strings.ToLower(strings.TrimSpace(cmd.TagMode))
+	tagIDs := normalizeIDs(cmd.TagIDs)
+	switch tagMode {
+	case "":
+		if len(tagIDs) > 0 {
+			return errors.New("设置标签前需要指定标签修改方式")
+		}
+	case "append", "replace":
+		if len(tagIDs) == 0 {
+			return errors.New("请选择要设置的标签")
+		}
+		if err := s.ensureTagsExist(ctx, tagIDs); err != nil {
+			return err
+		}
+	case "clear":
+		if len(tagIDs) > 0 {
+			return errors.New("清空标签时不能同时指定标签")
+		}
+	default:
+		return errors.New("不支持的标签修改方式")
+	}
+
+	hasMetadataChange := cmd.CategoryID != nil || cmd.ClearCategory ||
+		cmd.IsOriginal != nil || cmd.ShowCover != nil || cmd.ShowCoverHero != nil ||
+		tagMode != ""
+	if cmd.IsPublished == nil && cmd.IsTop == nil && !hasMetadataChange {
+		return errors.New("请至少选择一项要修改的内容")
+	}
+
+	// 先修改分类、标签和展示属性，再处理发布/置顶，避免发布事件看到旧的分类和标签。
+	if hasMetadataChange {
+		for _, id := range ids {
+			item, err := s.repo.GetArticleByID(ctx, id)
+			if err != nil {
+				return err
+			}
+
+			changed := false
+			if cmd.ClearCategory {
+				if item.CategoryID != nil {
+					item.CategoryID = nil
+					changed = true
+				}
+			} else if cmd.CategoryID != nil && (item.CategoryID == nil || *item.CategoryID != *cmd.CategoryID) {
+				categoryID := *cmd.CategoryID
+				item.CategoryID = &categoryID
+				changed = true
+			}
+			if cmd.IsOriginal != nil && item.IsOriginal != *cmd.IsOriginal {
+				item.IsOriginal = *cmd.IsOriginal
+				changed = true
+			}
+			if cmd.ShowCover != nil && item.ShowCover != *cmd.ShowCover {
+				item.ShowCover = *cmd.ShowCover
+				changed = true
+			}
+			if cmd.ShowCoverHero != nil && item.ShowCoverHero != *cmd.ShowCoverHero {
+				item.ShowCoverHero = *cmd.ShowCoverHero
+				changed = true
+			}
+			if changed {
+				if err := s.repo.UpdateArticle(ctx, item); err != nil {
+					return err
+				}
+			}
+
+			tagsChanged := false
+			switch tagMode {
+			case "append":
+				if err := s.repo.AddTagsToArticle(ctx, id, tagIDs); err != nil {
+					return err
+				}
+				tagsChanged = true
+			case "replace":
+				if err := s.repo.SyncTagsToArticle(ctx, id, tagIDs); err != nil {
+					return err
+				}
+				tagsChanged = true
+			case "clear":
+				if err := s.repo.SyncTagsToArticle(ctx, id, nil); err != nil {
+					return err
+				}
+				tagsChanged = true
+			}
+
+			if changed || tagsChanged {
+				_ = s.events.Publish(ctx, ArticleUpdated{
+					ID:          item.ID,
+					AuthorID:    item.AuthorID,
+					Title:       item.Title,
+					ShortURL:    item.ShortURL,
+					Published:   item.IsPublished,
+					ContentHash: item.ContentHash,
+					LeadIn:      item.LeadIn,
+					TOC:         item.TOC,
+					Content:     item.Content,
+					At:          time.Now(),
+				})
+			}
+		}
+	}
+
+	if cmd.IsPublished != nil {
+		if err := s.BatchSetPublished(ctx, BatchSetPublishedCmd{IDs: ids, IsPublished: *cmd.IsPublished}); err != nil {
+			return err
+		}
+	}
+	if cmd.IsTop != nil {
+		if err := s.BatchSetTop(ctx, BatchSetTopCmd{IDs: ids, IsTop: *cmd.IsTop}); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // DeleteArticle 删除文章
 func (s *Service) DeleteArticle(ctx context.Context, id int64) error {
 	article, err := s.repo.GetArticleByID(ctx, id)

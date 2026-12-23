@@ -143,6 +143,20 @@ type BatchSetArticleTopReq struct {
 	IsTop bool    `json:"isTop"`
 }
 
+// BatchUpdateArticlesReq 批量修改文章分类、标签和展示属性请求。
+type BatchUpdateArticlesReq struct {
+	IDs           []int64 `json:"ids"`
+	CategoryID    *int64  `json:"categoryId,omitempty"`
+	ClearCategory bool    `json:"clearCategory,omitempty"`
+	TagIDs        []int64 `json:"tagIds,omitempty"`
+	TagMode       string  `json:"tagMode,omitempty"` // append / replace / clear
+	IsPublished   *bool   `json:"isPublished,omitempty"`
+	IsTop         *bool   `json:"isTop,omitempty"`
+	IsOriginal    *bool   `json:"isOriginal,omitempty"`
+	ShowCover     *bool   `json:"showCover,omitempty"`
+	ShowCoverHero *bool   `json:"showCoverHero,omitempty"`
+}
+
 // BatchDeleteArticleReq 批量删除文章请求。
 type BatchDeleteArticleReq struct {
 	IDs []int64 `json:"ids"`

@@ -397,6 +397,91 @@ func (h *ArticleHandler) BatchSetArticleTop(c *fiber.Ctx) error {
 	return response.SuccessWithMessage[any](c, nil, "文章置顶状态已批量更新为取消置顶")
 }
 
+// BatchUpdateArticles godoc
+// @Summary 批量修改文章分类、标签和展示属性（管理端）
+// @Tags Article
+// @Accept json
+// @Produce json
+// @Param request body contract.BatchUpdateArticlesReq true "批量修改参数"
+// @Success 200 {object} contract.EmptyRespEnvelope
+// @Security BearerAuth
+// @Router /admin/articles/batch-update [put]
+// @Security JWTAuth
+func (h *ArticleHandler) BatchUpdateArticles(c *fiber.Ctx) error {
+	claims, ok := middleware.GetClaims(c)
+	if !ok {
+		return response.ErrorFromBiz[any](c, response.NotLogin)
+	}
+
+	var req contract.BatchUpdateArticlesReq
+	if err := c.BodyParser(&req); err != nil {
+		return response.NewBizErrorWithCause(response.ParamsError, "请求体解析失败", err)
+	}
+	if len(req.IDs) == 0 {
+		return response.NewBizErrorWithMsg(response.ParamsError, "ids 不能为空")
+	}
+	for _, id := range req.IDs {
+		if id <= 0 {
+			return response.NewBizErrorWithMsg(response.ParamsError, "ids 必须为正整数")
+		}
+	}
+	if req.CategoryID != nil && req.ClearCategory {
+		return response.NewBizErrorWithMsg(response.ParamsError, "不能同时设置分类和清空分类")
+	}
+	if req.CategoryID != nil && *req.CategoryID <= 0 {
+		return response.NewBizErrorWithMsg(response.ParamsError, "分类 ID 必须为正整数")
+	}
+
+	tagMode := strings.ToLower(strings.TrimSpace(req.TagMode))
+	switch tagMode {
+	case "":
+		if len(req.TagIDs) > 0 {
+			return response.NewBizErrorWithMsg(response.ParamsError, "设置标签前需要指定标签修改方式")
+		}
+	case "append", "replace":
+		if len(req.TagIDs) == 0 {
+			return response.NewBizErrorWithMsg(response.ParamsError, "请选择要设置的标签")
+		}
+	case "clear":
+		if len(req.TagIDs) > 0 {
+			return response.NewBizErrorWithMsg(response.ParamsError, "清空标签时不能同时指定标签")
+		}
+	default:
+		return response.NewBizErrorWithMsg(response.ParamsError, "不支持的标签修改方式")
+	}
+	for _, tagID := range req.TagIDs {
+		if tagID <= 0 {
+			return response.NewBizErrorWithMsg(response.ParamsError, "标签 ID 必须为正整数")
+		}
+	}
+	if req.IsPublished == nil && req.IsTop == nil && req.IsOriginal == nil &&
+		req.ShowCover == nil && req.ShowCoverHero == nil && req.CategoryID == nil &&
+		!req.ClearCategory && tagMode == "" {
+		return response.NewBizErrorWithMsg(response.ParamsError, "请至少选择一项要修改的内容")
+	}
+
+	if err := h.svc.BatchUpdate(c.Context(), article.BatchUpdateCmd{
+		IDs:           req.IDs,
+		CategoryID:    req.CategoryID,
+		ClearCategory: req.ClearCategory,
+		TagIDs:        req.TagIDs,
+		TagMode:       tagMode,
+		IsPublished:   req.IsPublished,
+		IsTop:         req.IsTop,
+		IsOriginal:    req.IsOriginal,
+		ShowCover:     req.ShowCover,
+		ShowCoverHero: req.ShowCoverHero,
+	}); err != nil {
+		return err
+	}
+
+	Audit(c, "article.batch_update", map[string]any{
+		"articleIds": req.IDs,
+		"userId":     claims.UserID,
+	})
+	return response.SuccessWithMessage[any](c, nil, "文章批量修改成功")
+}
+
 // GetArticle godoc
 // @Summary 获取文章详情
 // @Tags Article

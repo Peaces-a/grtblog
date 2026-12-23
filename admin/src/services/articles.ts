@@ -211,6 +211,28 @@ export function batchSetArticleTop(payload: { ids: number[]; isTop: boolean }) {
   })
 }
 
+export type ArticleBatchTagMode = 'append' | 'replace' | 'clear'
+
+export interface BatchUpdateArticlesPayload {
+  ids: number[]
+  categoryId?: number
+  clearCategory?: boolean
+  tagMode?: ArticleBatchTagMode
+  tagIds?: number[]
+  isPublished?: boolean
+  isTop?: boolean
+  isOriginal?: boolean
+  showCover?: boolean
+  showCoverHero?: boolean
+}
+
+export function batchUpdateArticles(payload: BatchUpdateArticlesPayload) {
+  return request<void>('/admin/articles/batch-update', {
+    method: 'PUT',
+    body: payload,
+  })
+}
+
 export function batchDeleteArticles(payload: { ids: number[] }) {
   return request<void>('/admin/articles/batch-delete', {
     method: 'POST',

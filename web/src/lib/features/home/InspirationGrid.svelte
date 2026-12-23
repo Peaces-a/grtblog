@@ -63,7 +63,7 @@
 	const quoteText = $derived(
 		config?.quote?.text || '“The best way to predict the future is to invent it.”'
 	);
-	const quoteAuthor = $derived(config?.quote?.author || 'Alan Kay');
+	const quoteAuthor = $derived(config?.quote?.author || 'Cooper');
 	const nowTitle = $derived(config?.now?.title || 'Now / 正在');
 	const nowItems = $derived.by(
 		() =>

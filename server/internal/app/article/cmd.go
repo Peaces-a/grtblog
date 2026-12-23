@@ -70,6 +70,21 @@ type BatchSetTopCmd struct {
 	IsTop bool
 }
 
+// BatchUpdateCmd 批量修改文章分类、标签及展示属性。
+// 指针字段为 nil 表示不修改；TagMode 为空表示不修改标签。
+type BatchUpdateCmd struct {
+	IDs           []int64
+	CategoryID    *int64
+	ClearCategory bool
+	TagIDs        []int64
+	TagMode       string // append / replace / clear
+	IsPublished   *bool
+	IsTop         *bool
+	IsOriginal    *bool
+	ShowCover     *bool
+	ShowCoverHero *bool
+}
+
 // BatchDeleteCmd 批量删除文章命令。
 type BatchDeleteCmd struct {
 	IDs []int64

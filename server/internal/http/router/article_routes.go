@@ -45,6 +45,7 @@ func registerArticleAuthRoutes(v2 fiber.Router, deps Dependencies) {
 	adminGroup.Get("/articles", articleHandler.ListArticlesAdmin)                  // GET /api/v2/admin/articles
 	adminGroup.Put("/articles/published", articleHandler.BatchSetArticlePublished) // PUT /api/v2/admin/articles/published
 	adminGroup.Put("/articles/top", articleHandler.BatchSetArticleTop)             // PUT /api/v2/admin/articles/top
+	adminGroup.Put("/articles/batch-update", articleHandler.BatchUpdateArticles)   // PUT /api/v2/admin/articles/batch-update
 	adminGroup.Post("/articles/batch-delete", articleHandler.BatchDeleteArticles)  // POST /api/v2/admin/articles/batch-delete
 	adminGroup.Post("/articles/:id/federation/signals/reset", articleHandler.ResetArticleFederationSignals)
 }

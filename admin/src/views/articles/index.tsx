@@ -9,7 +9,7 @@ import {
   NTooltip,
   NDropdown,
 } from 'naive-ui'
-import { defineComponent, onMounted, ref, Transition } from 'vue'
+import { computed, defineComponent, onMounted, ref, Transition } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { ScrollContainer } from '@/components'
@@ -21,14 +21,16 @@ import {
   batchSetArticlePublished,
   batchSetArticleTop,
   batchDeleteArticles,
+  batchUpdateArticles,
 } from '@/services/articles'
 import { listWebsiteInfo } from '@/services/website-info'
 import ContentQuickPreview from '@/views/shared/content-editor/components/ContentQuickPreview.vue'
 import WritingIdeaHint from '@/views/shared/content-editor/components/WritingIdeaHint.vue'
+import ArticleBatchEditModal from './components/ArticleBatchEditModal.vue'
 
 import { useHotArticleThresholds } from './composables/use-hot-article-thresholds'
 
-import type { ArticleListItem } from '@/services/articles'
+import type { ArticleListItem, BatchUpdateArticlesPayload } from '@/services/articles'
 import type { DataTableColumns, DataTableRowKey } from 'naive-ui'
 
 export default defineComponent({
@@ -40,6 +42,13 @@ export default defineComponent({
     const { description: hotArticleDescription } = useHotArticleThresholds()
     const checkedRowKeys = ref<DataTableRowKey[]>([])
     const publicUrl = ref('')
+    const batchEditVisible = ref(false)
+    const batchUpdating = ref(false)
+    const selectedArticleIds = computed(() =>
+      checkedRowKeys.value
+        .map((key) => Number(key))
+        .filter((id) => Number.isFinite(id) && id > 0),
+    )
 
     function normalizePublicUrl(value: string) {
       return value.trim().replace(/\/+$/, '')
@@ -125,6 +134,26 @@ export default defineComponent({
         refresh()
       } catch (err) {
         message.error(err instanceof Error ? err.message : '操作失败')
+      }
+    }
+
+    const openBatchEdit = () => {
+      if (selectedArticleIds.value.length === 0) return
+      batchEditVisible.value = true
+    }
+
+    const handleBatchUpdate = async (payload: BatchUpdateArticlesPayload) => {
+      batchUpdating.value = true
+      try {
+        await batchUpdateArticles(payload)
+        message.success('批量修改成功')
+        batchEditVisible.value = false
+        checkedRowKeys.value = []
+        await refresh()
+      } catch (err) {
+        message.error(err instanceof Error ? err.message : '批量修改失败')
+      } finally {
+        batchUpdating.value = false
       }
     }
 
@@ -386,6 +415,14 @@ export default defineComponent({
                         批量发布
                       </NButton>
                     </NDropdown>
+                    <NButton
+                      size='small'
+                      type='primary'
+                      secondary
+                      onClick={openBatchEdit}
+                    >
+                      批量管理
+                    </NButton>
                     <NPopconfirm onPositiveClick={handleBatchDelete}>
                       {{
                         trigger: () => (
@@ -444,6 +481,16 @@ export default defineComponent({
             />
           </div>
         </NCard>
+
+        <ArticleBatchEditModal
+          open={batchEditVisible.value}
+          ids={selectedArticleIds.value}
+          loading={batchUpdating.value}
+          onClose={() => {
+            batchEditVisible.value = false
+          }}
+          onSubmit={handleBatchUpdate}
+        />
       </ScrollContainer>
     )
   },
