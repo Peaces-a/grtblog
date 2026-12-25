@@ -7,6 +7,7 @@
 	import { createPostLiveUpdate } from '#lib/features/post/live-update.ts';
 	import { fetchContentMetrics } from '#lib/features/analytics/api.ts';
 	import ContentViewTracker from '#lib/features/analytics/components/ContentViewTracker.svelte';
+	import type { TrackViewResponse } from '#lib/features/analytics/types.ts';
 
 	let { data } = $props();
 
@@ -14,6 +15,7 @@
 	const { updateModelData } = postDetailCtx.useModelActions();
 	const postIdStore = postDetailCtx.selectModelData((d) => d?.id ?? null);
 	const contentHashStore = postDetailCtx.selectModelData((d) => d?.contentHash ?? null);
+	let viewTrackReady = $state(false);
 
 	$effect(() => {
 		if (!browser) return;
@@ -31,11 +33,40 @@
 
 	onMount(async () => {
 		const postId = get(postIdStore);
-		if (!postId) return;
-		const m = await fetchContentMetrics('article', postId);
-		if (m) updateModelData((prev) => (prev ? { ...prev, metrics: m } : prev));
+		if (!postId) {
+			viewTrackReady = true;
+			return;
+		}
+		try {
+			const m = await fetchContentMetrics('article', postId);
+			if (m) updateModelData((prev) => (prev ? { ...prev, metrics: m } : prev));
+		} finally {
+			// 等首次 metrics 请求完成后再上报浏览，避免竞态覆盖下面的乐观 +1。
+			viewTrackReady = true;
+		}
 	});
+
+	function handleViewTracked(result: TrackViewResponse | null | undefined) {
+		if (!result?.queued) return;
+		updateModelData((prev) => {
+			if (!prev) return prev;
+			return {
+				...prev,
+				metrics: {
+					views: (prev.metrics?.views ?? 0) + 1,
+					likes: prev.metrics?.likes ?? 0,
+					comments: prev.metrics?.comments ?? 0
+				}
+			};
+		});
+	}
 </script>
 
 <PostDetail />
-<ContentViewTracker contentType="article" contentId={$postIdStore ?? 0} />
+{#if viewTrackReady}
+	<ContentViewTracker
+		contentType="article"
+		contentId={$postIdStore ?? 0}
+		onTracked={handleViewTracked}
+	/>
+{/if}

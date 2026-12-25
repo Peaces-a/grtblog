@@ -2,7 +2,7 @@
 	import { browser } from '$app/env';
 	import { createMutation, useQueryClient } from '@tanstack/svelte-query';
 	import { trackContentView } from '#lib/features/analytics/api.ts';
-	import type { TrackViewContentType } from '#lib/features/analytics/types.ts';
+	import type { TrackViewContentType, TrackViewResponse } from '#lib/features/analytics/types.ts';
 	import { getOrCreateVisitorId, syncVisitorId } from '#lib/shared/visitor/visitor-id.ts';
 	import { SvelteMap } from 'svelte/reactivity';
 
@@ -12,11 +12,12 @@
 	interface Props {
 		contentType: TrackViewContentType;
 		contentId: number;
+		onTracked?: (result: TrackViewResponse | null | undefined) => void;
 	}
 
 	type TrackViewMutationInput = { contentType: TrackViewContentType; contentId: number };
 
-	let { contentType, contentId }: Props = $props();
+	let { contentType, contentId, onTracked }: Props = $props();
 	let inFlightKey = $state<string | null>(null);
 
 	const queryClient = useQueryClient();
@@ -34,6 +35,7 @@
 		onSuccess: (result, input) => {
 			syncVisitorId(result?.visitorId);
 			queryClient.setQueryData(['analytics', 'view', input.contentType, input.contentId], true);
+			onTracked?.(result);
 		},
 		onSettled: () => {
 			inFlightKey = null;
