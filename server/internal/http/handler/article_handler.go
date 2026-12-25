@@ -1134,6 +1134,55 @@ func (h *ArticleHandler) GetArticleMetrics(c *fiber.Ctx) error {
 	return response.Success(c, resp)
 }
 
+// BatchGetArticleMetrics godoc
+// @Summary 批量获取文章指标
+// @Tags Article
+// @Accept json
+// @Produce json
+// @Param request body contract.BatchArticleMetricsReq true "文章ID列表"
+// @Success 200 {object} contract.BatchArticleMetricsResp
+// @Router /articles/metrics [post]
+func (h *ArticleHandler) BatchGetArticleMetrics(c *fiber.Ctx) error {
+	var req contract.BatchArticleMetricsReq
+	if err := c.BodyParser(&req); err != nil {
+		return response.NewBizErrorWithMsg(response.ParamsError, "请求体解析失败")
+	}
+	if len(req.IDs) == 0 {
+		return response.Success(c, contract.BatchArticleMetricsResp{Items: []contract.ArticleMetricsItem{}})
+	}
+	if len(req.IDs) > 50 {
+		return response.NewBizErrorWithMsg(response.ParamsError, "最多支持 50 条")
+	}
+
+	items := make([]contract.ArticleMetricsItem, 0, len(req.IDs))
+	seen := make(map[int64]struct{}, len(req.IDs))
+	for _, id := range req.IDs {
+		if id <= 0 {
+			continue
+		}
+		if _, ok := seen[id]; ok {
+			continue
+		}
+		seen[id] = struct{}{}
+		metrics, err := h.svc.GetArticleMetrics(c.Context(), id)
+		if err != nil {
+			if errors.Is(err, content.ErrArticleNotFound) {
+				continue
+			}
+			return err
+		}
+		item := contract.ArticleMetricsItem{ID: id}
+		if metrics != nil {
+			item.Views = metrics.Views
+			item.Likes = metrics.Likes
+			item.Comments = metrics.Comments
+		}
+		items = append(items, item)
+	}
+
+	return response.Success(c, contract.BatchArticleMetricsResp{Items: items})
+}
+
 func (h *ArticleHandler) expandFederationContent(ctx context.Context, art *content.Article, contentStr string) string {
 	if contentStr == "" || art == nil {
 		return contentStr

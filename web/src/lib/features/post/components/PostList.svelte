@@ -6,6 +6,8 @@
 	import { postListCtx } from '#lib/features/post/context.ts';
 	import type { PostSummary } from '#lib/features/post/types.ts';
 	import { goto } from '$app/navigation';
+	import { browser } from '$app/env';
+	import { fetchBatchArticleMetrics } from '#lib/features/analytics/api.ts';
 
 	import { spring } from 'svelte/motion';
 
@@ -31,6 +33,7 @@
 	const totalStore = postListCtx.selectModelData((state) => state?.pagination?.total ?? 0);
 	const pageStore = postListCtx.selectModelData((state) => state?.pagination?.page ?? 1);
 	const sizeStore = postListCtx.selectModelData((state) => state?.pagination?.size ?? 10);
+	const { updateModelData } = postListCtx.useModelActions();
 
 	let posts = postsStore;
 	let total = totalStore;
@@ -69,6 +72,34 @@
 	});
 	let hoverPlaced = false;
 	let hoveredPostId = $state<number | null>(null);
+	let lastRefreshedKey = '';
+
+	async function refreshPostMetrics(ids: number[]) {
+		const metrics = await fetchBatchArticleMetrics(ids);
+		if (!metrics?.items?.length) return;
+		const byId = new Map(metrics.items.map((item) => [item.id, item]));
+		updateModelData((prev) => {
+			if (!prev) return prev;
+			return {
+				...prev,
+				posts: prev.posts.map((post) => {
+					const latest = byId.get(post.id);
+					return latest
+						? { ...post, views: latest.views, likes: latest.likes, comments: latest.comments }
+						: post;
+				})
+			};
+		});
+	}
+
+	$effect(() => {
+		if (!browser) return;
+		const currentPosts = $posts ?? [];
+		const key = currentPosts.map((post) => post.id).join(',');
+		if (!key || key === lastRefreshedKey) return;
+		lastRefreshedKey = key;
+		void refreshPostMetrics(currentPosts.map((post) => post.id));
+	});
 
 	function handleMouseEnter(event: MouseEvent, postId: number) {
 		const target = event.currentTarget as HTMLElement;

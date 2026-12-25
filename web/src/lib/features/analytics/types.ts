@@ -34,3 +34,9 @@ export type ThinkingMetricsItem = ContentMetrics & { id: number };
 export type BatchThinkingMetricsResponse = {
 	items: ThinkingMetricsItem[];
 };
+
+export type ArticleMetricsItem = ContentMetrics & { id: number };
+
+export type BatchArticleMetricsResponse = {
+	items: ArticleMetricsItem[];
+};

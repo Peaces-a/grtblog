@@ -20,6 +20,7 @@ func registerArticlePublicRoutes(v2 fiber.Router, deps Dependencies) {
 	publicGroup.Get("/short/:shortUrl", articleHandler.GetArticleByShortURL) // GET /api/v2/articles/short/abc123
 	publicGroup.Post("/:id/latest", articleHandler.CheckArticleLatest)       // POST /api/v2/articles/123/latest
 	publicGroup.Get("/:id/metrics", articleHandler.GetArticleMetrics)        // GET /api/v2/articles/123/metrics
+	publicGroup.Post("/metrics", articleHandler.BatchGetArticleMetrics)      // POST /api/v2/articles/metrics
 
 	v2.Get("/categories/short/:shortUrl/articles", articleHandler.ListArticlesByCategoryShortURL)
 }

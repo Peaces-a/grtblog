@@ -59,6 +59,24 @@ type MetricsResp struct {
 	Comments int   `json:"comments"`
 }
 
+// BatchArticleMetricsReq 批量获取文章指标请求。
+type BatchArticleMetricsReq struct {
+	IDs []int64 `json:"ids"`
+}
+
+// ArticleMetricsItem 单篇文章指标。
+type ArticleMetricsItem struct {
+	ID       int64 `json:"id"`
+	Views    int64 `json:"views"`
+	Likes    int   `json:"likes"`
+	Comments int   `json:"comments"`
+}
+
+// BatchArticleMetricsResp 批量获取文章指标响应。
+type BatchArticleMetricsResp struct {
+	Items []ArticleMetricsItem `json:"items"`
+}
+
 // ArticleListItemResp 文章列表项响应。
 type ArticleListItemResp struct {
 	ID               int64     `json:"id"`

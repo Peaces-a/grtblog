@@ -1,5 +1,6 @@
 import { getApi } from '#lib/shared/clients/api.ts';
 import type {
+	BatchArticleMetricsResponse,
 	BatchThinkingMetricsResponse,
 	ContentMetrics,
 	TrackLikePayload,
@@ -47,6 +48,20 @@ export const fetchBatchThinkingMetrics = async (
 	const api = getApi();
 	try {
 		return await api<BatchThinkingMetricsResponse>('/thinkings/metrics', {
+			method: 'POST',
+			body: { ids }
+		});
+	} catch {
+		return null;
+	}
+};
+
+export const fetchBatchArticleMetrics = async (
+	ids: number[]
+): Promise<BatchArticleMetricsResponse | null> => {
+	const api = getApi();
+	try {
+		return await api<BatchArticleMetricsResponse>('/articles/metrics', {
 			method: 'POST',
 			body: { ids }
 		});
